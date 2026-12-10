@@ -13,6 +13,7 @@
 ### Session 2026-12-10
 
 - Q: Where should journal entries be kept on the website? → A: Online account with sync: the user signs in, and entries are saved on a server and reachable from any computer.
+- Q: How should people sign in to their journal account? → A: With a Google account, or with a sign-in link sent to their email for people without Google. No passwords.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -142,7 +143,7 @@ first three stories.
 - **FR-014**: The interface MUST be simple: today's page reachable in one step on opening the app, and any field answerable with a single click or by typing directly into it.
 - **FR-015**: The first version MUST be a website used in a desktop web browser (current Chrome, Edge, Safari and Firefox), laid out for laptop and desktop screens. A mobile app is a later phase and out of scope for this version.
 - **FR-016**: The app's look MUST use the user's chosen colour palette: terracotta orange #DA7F51, blush pink #EBC8BC, off-white #EBE7DF, sage green #849367 and deep forest green #11260B, with text that remains easy to read against its background.
-- **FR-017**: Users MUST create an account and sign in to use the journal, and MUST be able to sign out. Each account has its own fields and entries.
+- **FR-017**: Users MUST sign in to use the journal, either with their Google account or with a one-time sign-in link sent to their email address; the app MUST NOT use passwords. The first sign-in creates the account. Users MUST be able to sign out. Each account has its own fields and entries, and signing in with Google or by email link using the same email address MUST open the same account.
 - **FR-018**: Fields and answers MUST be saved to the user's account, so that signing in on any computer or browser shows the same journal, and changes made on one computer appear on another after reloading or switching back to the page.
 
 ### Key Entities
