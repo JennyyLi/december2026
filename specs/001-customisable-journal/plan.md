@@ -2,37 +2,44 @@
 
 **Branch**: `claude/project-thread-m43q93` | **Date**: 2026-12-10 | **Spec**: [spec.md](./spec.md)
 
-**Input**: Feature specification from `specs/001-customisable-journal/spec.md`
+**Input**: Feature specification from `specs/001-customisable-journal/spec.md` (including Clarifications, session 2026-12-10)
 
 ## Summary
 
-A journal website, used in a desktop browser, where the user designs their own daily page out of
-four field types (yes/no, single choice, multiple choice, free text), fills it in each day with
-autosave, can change any field at any time without losing past answers, browses past days, and
-sees a daily goal summary. Built as a single-page React + TypeScript app (Vite) that stores
-everything in the browser's own database (IndexedDB), with no server or account, styled with the
-user's five-colour palette. The journal rules live in a framework-free `domain/` layer so the
-later iPhone/Android app can reuse them.
+A public journal website, used in a desktop browser, where anyone signs in with Google or an emailed
+link, designs their own daily page out of four field types (yes/no, single choice, multiple choice,
+free text), fills it in with autosave, can change any field at any time without losing past
+answers, browses past days, sees a daily goal summary, and can download or delete their whole
+journal. Data lives in their private online account and syncs across computers.
+
+Approach: a static React + TypeScript site (Vite) talking directly to **Supabase**, a hosted
+service that provides a Postgres database, Google and email-link sign-in, and row-level security,
+so we write no server of our own. Only "delete my account" needs a small server-side function.
+The journal rules live in a framework-free `domain/` layer so a later phone app can reuse them.
 
 ## Technical Context
 
-**Language/Version**: TypeScript 5.x (strict mode)
+**Language/Version**: TypeScript 5.x (strict) for the website; SQL for the database schema and security policies; TypeScript (Deno) for one Supabase Edge Function.
 
-**Primary Dependencies**: React 19, Vite 8 (dev server and build), React Router (three routes), Dexie 4 (IndexedDB wrapper). No UI kit; a small set of in-house themed components with plain CSS modules.
+**Primary Dependencies**: React 19, Vite 8, React Router, `@supabase/supabase-js`. No UI kit or state library; in-house components with CSS modules.
 
-**Storage**: IndexedDB in the user's browser via Dexie, with versioned schema upgrades. Browser asked for persistent storage (`navigator.storage.persist()`) so the journal is not evicted.
+**Storage**: Supabase Postgres (hosted). Every row carries `user_id`; row-level security limits each account to its own rows. Encrypted in transit (HTTPS) and at rest (Supabase disk encryption), meeting FR-013.
 
-**Testing**: Vitest + React Testing Library (jsdom) with `fake-indexeddb` for repository and component tests; Playwright for a few end-to-end checks of the quickstart scenarios in Chromium.
+**Authentication**: Supabase Auth with Google sign-in and email magic links; no passwords (FR-017). Sign-in emails sent through a transactional email service over custom SMTP, because Supabase's built-in sender allows only 2 emails an hour.
 
-**Target Platform**: Desktop web browsers, current versions of Chrome, Edge, Safari and Firefox; layout designed for 1024 px wide and up, still usable down to about 600 px. Mobile app is a later phase.
+**Testing**: Vitest + React Testing Library for domain and components; repository and security-policy tests against a local Supabase stack (Supabase CLI, Docker); Playwright end-to-end tests of the quickstart scenarios, signing in with the local stack's email inbox.
 
-**Project Type**: web application, frontend only (static site, no backend)
+**Target Platform**: Desktop web browsers (current Chrome, Edge, Safari, Firefox); layout for 1024 px and up, usable down to about 600 px.
 
-**Performance Goals**: Today's page usable within 2 s of opening the site (SC-006); every click/keystroke reflected instantly with saves under 100 ms.
+**Project Type**: web application: static frontend + hosted backend service (no custom server).
 
-**Constraints**: Works offline once loaded; no network calls, accounts or analytics (FR-013); WCAG AA contrast and full keyboard use.
+**Performance Goals**: Today's page usable within 2 s of opening when signed in (SC-006); each answer saved within about 1 s on a normal connection, shown instantly on screen.
 
-**Scale/Scope**: One user; tens of fields; a few thousand days over years. Four screens.
+**Constraints**: Public sign-up with abuse limits (FR-021); privacy policy and terms before first sign-in; works only online, with unsaved answers held and retried (FR-006); WCAG AA contrast and full keyboard use.
+
+**Scale/Scope**: Up to a few thousand accounts, tens of fields each, a few thousand days each. About six screens.
+
+**Hosting and cost (guess, user has not set a budget)**: Website on a free static host (Cloudflare Pages). Supabase Free plan for development and early use; it pauses after 7 days without activity and has no backups, so switch to Supabase Pro (about $25/month) before real users rely on it. Email via a free tier (for example Resend, about 3,000 emails/month). Needs: a domain name, a Google Cloud OAuth client, a Supabase project, an email-service account.
 
 ## Constitution Check
 
@@ -40,12 +47,12 @@ later iPhone/Android app can reuse them.
 
 | Principle | Check | Status |
 |-----------|-------|--------|
-| I. Spec-Driven | Plan traces to spec 001; every module maps to FR-001..FR-016. | Pass |
-| II. Small Increments | Stories P1 (fill today), P1 (customise), P2 (history), P3 (goal summary) each ship on their own. | Pass |
-| III. Tests Prove Behaviour | Each acceptance scenario gets a Vitest/RTL test; repository tests cover "no past answers lost". | Pass |
-| IV. Simplicity | Static site, no backend, no state library; React state + a thin repository over IndexedDB. Dexie justified in research §2. | Pass |
-| V. Security & Secrets | No secrets; data stays in the browser; input validated in the repository layer. | Pass |
-| Tech constraints | README gives one setup (`npm install`) and one run (`npm run dev`) command; ESLint + Prettier configured. | Pass |
+| I. Spec-Driven | Plan traces to spec 001 FR-001..FR-021 and its clarifications. | Pass |
+| II. Small Increments | Sign-in + fill today (P1), customise (P1), history (P2), goal summary (P3), then download/delete; each ships on its own. | Pass |
+| III. Tests Prove Behaviour | Each acceptance scenario has a test; security-policy tests prove one account cannot read another's rows. | Pass |
+| IV. Simplicity | Hosted Supabase instead of writing our own server, auth and database layer; one Edge Function only. Justified in research §1–2. | Pass |
+| V. Security & Secrets | Only the public "anon" key is in the website; the service-role key lives only in the Edge Function's secrets; `.env.example` holds placeholders; all writes validated by database constraints and policies. | Pass |
+| Tech constraints | README: `npm install`, `npx supabase start`, `npm run dev`. ESLint + Prettier. | Pass |
 
 Post-design re-check (after Phase 1): still passing. No complexity exceptions.
 
@@ -60,35 +67,45 @@ specs/001-customisable-journal/
 ├── data-model.md
 ├── quickstart.md
 ├── contracts/
-│   ├── repository.md    # storage interface the screens use
-│   └── ui-screens.md    # screens, navigation and behaviour contract
+│   ├── repository.md    # data functions the pages use, incl. auth and account
+│   ├── database.md      # tables, security policies, Edge Function
+│   └── ui-screens.md    # screens, navigation and behaviour
 └── tasks.md             # created by /speckit-tasks
 ```
 
 ### Source Code (repository root)
 
 ```text
-web/                       # the desktop website (Vite + React)
+web/                         # the website (Vite + React)
 ├── index.html
+├── .env.example             # VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY placeholders
+├── public/                  # privacy.html, terms.html
 ├── src/
-│   ├── main.tsx           # router, theme, database start-up
+│   ├── main.tsx             # router, theme, auth provider
 │   ├── pages/
-│   │   ├── DayPage.tsx        # Today, or /day/:date for past days
-│   │   ├── HistoryPage.tsx    # month calendar with goal completion
-│   │   ├── CustomisePage.tsx  # list of fields: add, reorder, remove, restore
-│   │   └── FieldEditor.tsx    # edit one field (side panel on Customise)
-│   ├── domain/            # types, validation, goal summary, starter fields (no React, no browser APIs)
-│   ├── db/                # Dexie database, schema versions, repository (contracts/repository.md)
-│   ├── components/        # Toggle, RadioGroup, CheckboxGroup, TextArea, FieldCard, Layout
-│   └── theme/             # palette tokens, typography, spacing (CSS variables)
+│   │   ├── SignInPage.tsx       # Google button, email link form, policy/terms notice
+│   │   ├── DayPage.tsx          # Today, or /day/:date
+│   │   ├── HistoryPage.tsx      # month calendar with goal completion
+│   │   ├── CustomisePage.tsx    # fields list + side-panel editor
+│   │   └── AccountPage.tsx      # download CSV/JSON, delete account, sign out
+│   ├── domain/              # types, validation, goal summary, starter fields, CSV/JSON export (no React, no network)
+│   ├── data/                # Supabase client, repository (contracts/repository.md), save queue with retry
+│   ├── components/          # Toggle, RadioGroup, CheckboxGroup, TextArea, FieldCard, SaveStatus, Layout
+│   └── theme/
 └── tests/
-    ├── unit/              # domain + repository
-    ├── components/        # pages and field inputs (RTL)
-    └── e2e/               # Playwright quickstart scenarios
+    ├── unit/
+    ├── components/
+    └── e2e/
+supabase/                    # Supabase CLI project
+├── config.toml              # auth providers, rate limits, redirect URLs
+├── migrations/              # schema, policies, triggers
+├── functions/delete-account/  # Edge Function
+└── tests/                   # SQL policy tests (pgTAP)
 ```
 
-**Structure Decision**: Single frontend project under `web/` so the repository root keeps the Spec
-Kit files apart from app code and leaves room for a later `mobile/` app that imports `domain/`.
+**Structure Decision**: `web/` for the site and `supabase/` for the backend configuration, both at
+the repository root next to the Spec Kit files; a later `mobile/` app can reuse `web/src/domain`
+and the same Supabase project.
 
 ## Complexity Tracking
 
