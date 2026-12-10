@@ -1,6 +1,6 @@
 # Contract: Journal Repository
 
-The only module that touches the database. Screens call these functions; all are async and validate input.
+The only module that touches IndexedDB. Screens call these functions; all are async and validate input.
 
 ## Fields
 
@@ -20,4 +20,4 @@ The only module that touches the database. Screens call these functions; all are
 
 ## Setup
 
-- `initDatabase(): void`. Runs migrations; on a brand-new database inserts the starter fields.
+- `initDatabase(): void`. Opens the database, applies schema upgrades and requests persistent storage; on a brand-new database inserts the starter fields.

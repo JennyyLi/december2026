@@ -1,6 +1,6 @@
 # Data Model: Customisable Daily Journal
 
-All data lives in one SQLite database on the device. Dates are local calendar dates stored as `YYYY-MM-DD` text.
+All data lives in one IndexedDB database in the user's browser (tables below are Dexie object stores; attribute names become camelCase in code). Dates are local calendar dates stored as `YYYY-MM-DD` text.
 
 ## Field
 

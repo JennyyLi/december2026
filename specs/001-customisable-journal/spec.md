@@ -28,7 +28,7 @@ reopen the app, and confirm every answer is still there.
 **Acceptance Scenarios**:
 
 1. **Given** the user opens the app for the first time, **When** today's page loads, **Then** it shows a starter set of example fields covering all four field types.
-2. **Given** a yes/no field, **When** the user taps it, **Then** it switches between "yes" and "no" and the change is kept.
+2. **Given** a yes/no field, **When** the user clicks it, **Then** it switches between "yes" and "no" and the change is kept.
 3. **Given** a single-choice field, **When** the user picks an option, **Then** only that option is selected and any previous choice is cleared.
 4. **Given** a multiple-choice field, **When** the user ticks several options, **Then** all ticked options stay selected and can be unticked one by one.
 5. **Given** a free-text field, **When** the user types an answer and leaves the page, **Then** the text is kept exactly as typed, including line breaks.
@@ -112,6 +112,8 @@ first three stories.
 - The day rolls over at midnight while the app is open: new answers go to the new day once the user returns to "today".
 - A yes/no field that was never touched counts as "not done" in the goal summary.
 - Duplicate field labels: allowed but the user is warned.
+- The website is open in two browser tabs at once: answers entered in one tab appear in the other after switching to it, with no data lost.
+- A narrow browser window (for example squeezed to half the screen): the page still works in a single column without sideways scrolling.
 
 ## Requirements *(mandatory)*
 
@@ -130,8 +132,8 @@ first three stories.
 - **FR-011**: Each day's page MUST show how many yes/no fields are "yes" out of the total yes/no fields on that day, and the history MUST mark days where all of them are "yes".
 - **FR-012**: Each field MAY have an optional short description or hint shown under its label (for example "Aim for 8 hours").
 - **FR-013**: Journal data MUST be private to the user and MUST NOT be shared with anyone else.
-- **FR-014**: The interface MUST be simple: today's page reachable in one step on opening the app, and any field answerable with a single tap or by typing directly into it.
-- **FR-015**: The app MUST be a mobile app for phones.
+- **FR-014**: The interface MUST be simple: today's page reachable in one step on opening the app, and any field answerable with a single click or by typing directly into it.
+- **FR-015**: The first version MUST be a website used in a desktop web browser (current Chrome, Edge, Safari and Firefox), laid out for laptop and desktop screens. A mobile app is a later phase and out of scope for this version.
 - **FR-016**: The app's look MUST use the user's chosen colour palette: terracotta orange #DA7F51, blush pink #EBC8BC, off-white #EBE7DF, sage green #849367 and deep forest green #11260B, with text that remains easy to read against its background.
 
 ### Key Entities
@@ -155,9 +157,9 @@ first three stories.
 ## Assumptions
 
 - The app is for a single person; there are no accounts, sharing or multiple users in this version.
-- Data is stored on the user's own device; sync across devices, cloud backup and export are out of scope for this version and can be added later.
+- Data is stored in the user's own web browser on their computer, with no account or server; sync across devices and cloud backup are out of scope for this version and can be added later. Clearing the browser's site data or switching to another browser or computer means the journal is not there.
 - One set of fields applies to all days; different templates for different days of the week are out of scope.
 - Goals are recorded as yes/no ("Walked 5,000 steps?") rather than as numbers; numeric fields, reminders/notifications, charts and streaks beyond the daily goal summary are out of scope.
-- Days follow the device's local calendar date.
-- The app is a mobile (phone) app; which phone platforms and how it is built are decided in `/speckit-plan`.
+- Days follow the computer's local calendar date.
+- Desktop website first; an iPhone and Android app is planned as a later phase and should be able to reuse the same journal rules.
 - The five palette colours are used throughout; exact assignment of colours to elements is a design decision for the plan.

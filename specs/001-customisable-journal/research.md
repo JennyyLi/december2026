@@ -1,39 +1,44 @@
 # Research: Customisable Daily Journal
 
-## 1. App framework
+## 1. Website framework
 
-- **Decision**: Expo SDK 58 (React Native 0.88) with TypeScript and Expo Router.
-- **Rationale**: One codebase for iPhone and Android; the user can try builds on their own phone without a Mac; Expo is the framework React Native recommends for new apps. SDK 58 was released 2026-10-15 ([changelog](https://expo.dev/changelog/sdk-58)). Note: Expo Go for SDK 58 was still rolling out to the stores at release, so if it is unavailable, use a development build (see quickstart).
-- **Alternatives considered**: Flutter (equally capable, but Dart is a second language to learn and fewer AI-coding examples); native Swift + Kotlin (two codebases, against Simplicity First).
+- **Decision**: React 19 + TypeScript, built with Vite 8, as a static single-page site with React Router.
+- **Rationale**: The user switched the first version to a desktop website (2026-12-10). React + Vite is the most common, best-documented setup, needs no server, and React skills carry over to a later React Native / Expo mobile app ([Vite 8 announcement](https://vite.dev/blog/announcing-vite8)).
+- **Alternatives considered**: Next.js (adds server features the app does not need); Expo for web (one codebase for web and phone, but desktop layouts and in-browser SQLite are less mature, so a worse desktop experience now); plain HTML/JS (harder to keep tidy as customisation grows).
 
-## 2. On-device storage
+## 2. Storage in the browser
 
-- **Decision**: expo-sqlite with hand-written SQL behind a small repository module, plus numbered migrations.
-- **Rationale**: Relational data (fields, options, answers per day) with integrity rules ("never lose past answers") fits SQLite; it is offline and private. Hand-written SQL for ~4 tables keeps dependencies down ([expo-sqlite docs](https://docs.expo.dev/versions/latest/sdk/sqlite.md)).
-- **Alternatives considered**: Drizzle ORM on expo-sqlite (nice typing, but an extra dependency and migration tool for a tiny schema); AsyncStorage JSON blob (no integrity, rewrites everything on each keystroke).
+- **Decision**: IndexedDB through Dexie 4, with a repository module in front of it; request persistent storage on first run.
+- **Rationale**: IndexedDB has no practical size limit for this app and survives browser restarts; Dexie adds simple schema versioning, transactions and queries in a small, widely used library ([Dexie on npm](https://npmjs.com/package/dexie)). Persistent storage stops the browser from clearing the journal when disk space is low.
+- **Alternatives considered**: localStorage (about 5 MB limit and synchronous, risky for years of free text); raw IndexedDB (verbose, error-prone upgrades); SQLite in WebAssembly (heavier, needs special server headers).
+- **Known risk**: data lives in one browser on one computer. Clearing site data loses it. A "download backup / restore" feature is the natural next step; it is not in the spec for this version.
 
 ## 3. Keeping past answers when fields change (FR-008, FR-009)
 
-- **Decision**: Fields and options are never hard-deleted: removal sets `archived_at`. Each answer stores the field type it was recorded with (`value_type`). Choice answers store option ids, so renames flow to past days; archived options still resolve to their label and are shown as "no longer available".
-- **Rationale**: Meets "rename shows new name" and "removal keeps past answers" with one rule; type changes simply create answers with a new `value_type` from then on, and old answers render with their recorded type, read-only if the type no longer matches.
-- **Alternatives considered**: Snapshot the whole field definition into every day entry (duplicates data, renames would not flow back); versioned field table (more complex than needed).
+- **Decision**: Fields and options are never hard-deleted: removal sets `archivedAt`. Each answer stores the field type it was recorded with (`valueType`). Choice answers store option ids, so renames flow to past days; archived options still resolve to their label and are shown as "no longer available".
+- **Rationale**: One rule covers "rename shows new name" and "removal keeps past answers"; after a type change, new answers use the new type and old ones render as recorded.
+- **Alternatives considered**: Snapshot the whole field into every day (duplicates data, renames would not flow back); versioned fields table (more complex than needed).
 
-## 4. Autosave
+## 4. Autosave and multiple tabs
 
-- **Decision**: Toggles and choices save immediately on tap; free text saves 500 ms after the last keystroke and on blur/leaving the screen.
-- **Rationale**: Meets FR-006 with no save button and no lost text on app close.
+- **Decision**: Toggles and choices save on click; free text saves 500 ms after the last keystroke and on blur. Dexie's `liveQuery` refreshes a page when another tab changes the same day.
+- **Rationale**: Meets FR-006 and the two-tabs edge case.
 
 ## 5. Theme and accessibility
 
-- **Decision**: Palette roles: background off-white #EBE7DF; primary text and headers deep forest #11260B; primary actions and "yes"/checked states terracotta #DA7F51 (with #11260B text/icon on it); secondary accents and goal progress sage #849367; cards/selected highlights blush #EBC8BC.
-- **Rationale**: Measured contrast ratios: #11260B on #EBE7DF 13.0:1, on #EBC8BC 10.4:1, on #DA7F51 5.5:1, on #849367 4.9:1, all passing AA. White on #DA7F51 (2.9:1) and on #849367 (3.3:1) fails, so those colours carry dark text. Terracotta (2.4:1) and sage (2.7:1) on off-white are below the 3:1 needed for control outlines, so toggle, radio and checkbox outlines use #11260B, with terracotta as the fill when on/checked. A unit test of the theme tokens checks these ratios.
+- **Decision**: Palette roles: page background off-white #EBE7DF; text and headers deep forest #11260B; primary buttons and "on"/checked states terracotta #DA7F51 with #11260B text/icons; goal progress and secondary accents sage #849367; cards and selected rows blush #EBC8BC.
+- **Rationale**: Measured contrast: #11260B on #EBE7DF 13.0:1, on #EBC8BC 10.4:1, on #DA7F51 5.5:1, on #849367 4.9:1, all AA. White on #DA7F51 (2.9:1) and #849367 (3.3:1) fails, so those carry dark text. Terracotta (2.4:1) and sage (2.7:1) on off-white are below the 3:1 for control outlines, so outlines and focus rings use #11260B. A unit test checks these ratios.
+- **Layout**: centred column up to about 720 px wide for the day page; Customise uses a two-pane layout (field list left, editor right) on wide windows and stacks below 900 px. Everything reachable by keyboard; Space toggles, arrow keys move between radio options.
 
 ## 6. Testing
 
-- **Decision**: Jest with `jest-expo` and React Native Testing Library; repository tests run against SQLite in Node (better-sqlite3 adapter behind the same interface).
-- **Rationale**: Each acceptance scenario becomes a test without an emulator, as Principle III requires.
+- **Decision**: Vitest + React Testing Library + `fake-indexeddb` for unit and component tests; Playwright (Chromium) for end-to-end quickstart scenarios.
+- **Rationale**: Every acceptance scenario runs fast without a real browser, with a few end-to-end checks of the real thing (Principle III).
 
 ## 7. Reordering
 
-- **Decision**: Up/down buttons on each field in Customise for v1, with long-press drag as a later enhancement.
-- **Rationale**: Buttons are simpler, accessible and testable; the spec allows either.
+- **Decision**: Up/down buttons (keyboard accessible) for v1; drag-and-drop later.
+
+## 8. Hosting
+
+- **Decision**: Run locally with `npm run dev` for now. Because it is a static site, it can later be put on any static host (for example GitHub Pages) with no code changes; that is a separate decision for the user.
