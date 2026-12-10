@@ -17,10 +17,15 @@ cheap options are preferred; that preference is a guess.
 - **Rationale**: The built-in Supabase email sender is limited to 2 emails an hour on every plan, which would block public sign-up; custom SMTP lifts it ([Supabase auth rate limits](https://supabase.com/docs/guides/auth/rate-limits)).
 - **Abuse limits (FR-021)**: Supabase defaults: one magic link per email per 60 s; 30 sign-in requests per 5 minutes per IP; overall email cap set in `config.toml` (start at 60/hour). Add a CAPTCHA (Cloudflare Turnstile, supported by Supabase Auth) on the email form if abuse appears; not in v1.
 
-## 3. Hosting and cost (guess)
+## 3. Hosting and cost: free tiers only
 
-- **Decision**: Website on Cloudflare Pages (free); Supabase Free for development and early testing, moving to Supabase Pro (about $25/month) before relying on it, because Free projects pause after 7 days without activity and have no backups. Email service free tier.
-- **Rationale**: Cheapest setup that meets the spec. Needs the user's decision before launch: budget, domain name, and who owns the accounts (Google Cloud, Supabase, email service, Cloudflare).
+- **Decision** (user chose "free option", 2026-12-10): Website on Cloudflare Pages free plan, at the free `*.pages.dev` address unless the user adds a domain. Supabase Free plan. Email through a transactional email service's free tier (for example Resend, about 3,000 emails/month, 100/day). Google sign-in is free.
+- **What free gives up, and mitigations**:
+  - **Pausing**: a Supabase Free project pauses after 7 days with no activity, and the site stops working until it is restored from the Supabase dashboard. Daily use keeps it awake. Mitigation: a free scheduled GitHub Actions job makes one light database request a day. It must use no secrets beyond the public anon key and read no user data.
+  - **No backups**: Free has no automatic backups, so a Supabase incident or mistake could lose everyone's data. Mitigations: every user can download their whole journal (FR-019), and the site reminds them monthly on the Account page. The owner can also run `supabase db dump` by hand and keep the file privately.
+  - **Limits**: 500 MB database, which is plenty for a few thousand accounts of text answers; 50,000 monthly active users; about 100 sign-in emails a day from the email free tier, after which email-link sign-in stops for the day (Google sign-in keeps working).
+  - **Upgrade path**: moving to Supabase Pro (about $25/month) removes pausing and adds daily backups, with no code changes.
+- **Alternatives considered**: Paid tiers (rejected by the user for now); self-hosting Supabase on a free VM (more to run and secure, against Simplicity First).
 
 ## 4. Keeping past answers when fields change (FR-008, FR-009)
 

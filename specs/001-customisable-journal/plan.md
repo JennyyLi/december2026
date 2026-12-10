@@ -39,7 +39,7 @@ The journal rules live in a framework-free `domain/` layer so a later phone app 
 
 **Scale/Scope**: Up to a few thousand accounts, tens of fields each, a few thousand days each. About six screens.
 
-**Hosting and cost (guess, user has not set a budget)**: Website on a free static host (Cloudflare Pages). Supabase Free plan for development and early use; it pauses after 7 days without activity and has no backups, so switch to Supabase Pro (about $25/month) before real users rely on it. Email via a free tier (for example Resend, about 3,000 emails/month). Needs: a domain name, a Google Cloud OAuth client, a Supabase project, an email-service account.
+**Hosting and cost**: Free tiers only (user decision, 2026-12-10): website on Cloudflare Pages (free), Supabase Free plan, email service free tier. Trade-offs accepted: the database pauses after 7 days with no activity, there are no automatic backups, and there are caps of 500 MB of data and about 3,000 sign-in emails a month. Mitigations are in research §3. Needs: a Google Cloud OAuth client, a Supabase project and an email-service account (all free). A custom domain is optional; the free `*.pages.dev` address works.
 
 ## Constitution Check
 
