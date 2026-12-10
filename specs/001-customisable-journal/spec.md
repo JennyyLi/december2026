@@ -8,6 +8,12 @@
 
 **Input**: User description: "I want to create a journalling app which is heavily customisable. eg. If my daily goals are complete 5000 steps, sleep 8 hours, read the bible, taken supplements then I can customise these in my journal. I also want customisable fields for free text, eg. One thing I am grateful for. The options for daily records should be: single select (radio buttons), multi select (checkboxes), free text, yes/no (toggle). What is important for app is for it to have easily and simple UI and its customisation abilities"
 
+## Clarifications
+
+### Session 2026-12-10
+
+- Q: Where should journal entries be kept on the website? → A: Online account with sync: the user signs in, and entries are saved on a server and reachable from any computer.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Fill in today's journal (Priority: P1)
@@ -112,7 +118,8 @@ first three stories.
 - The day rolls over at midnight while the app is open: new answers go to the new day once the user returns to "today".
 - A yes/no field that was never touched counts as "not done" in the goal summary.
 - Duplicate field labels: allowed but the user is warned.
-- The website is open in two browser tabs at once: answers entered in one tab appear in the other after switching to it, with no data lost.
+- The website is open in two browser tabs or on two computers at once: answers entered in one place appear in the other after switching to it or reloading, with no data lost.
+- The user's session expires or they are signed out while answering: they are asked to sign in again, and the answer they were entering is not lost.
 - A narrow browser window (for example squeezed to half the screen): the page still works in a single column without sideways scrolling.
 
 ## Requirements *(mandatory)*
@@ -131,10 +138,12 @@ first three stories.
 - **FR-010**: On first use, the app MUST provide an editable starter set of example fields covering all four field types (based on the user's examples: steps, sleep, Bible reading, supplements, gratitude).
 - **FR-011**: Each day's page MUST show how many yes/no fields are "yes" out of the total yes/no fields on that day, and the history MUST mark days where all of them are "yes".
 - **FR-012**: Each field MAY have an optional short description or hint shown under its label (for example "Aim for 8 hours").
-- **FR-013**: Journal data MUST be private to the user and MUST NOT be shared with anyone else.
+- **FR-013**: Journal data MUST be private to the account that owns it: only that signed-in user can read or change it, and it MUST NOT be shared with anyone else. Data MUST be encrypted in transit and at rest on the server.
 - **FR-014**: The interface MUST be simple: today's page reachable in one step on opening the app, and any field answerable with a single click or by typing directly into it.
 - **FR-015**: The first version MUST be a website used in a desktop web browser (current Chrome, Edge, Safari and Firefox), laid out for laptop and desktop screens. A mobile app is a later phase and out of scope for this version.
 - **FR-016**: The app's look MUST use the user's chosen colour palette: terracotta orange #DA7F51, blush pink #EBC8BC, off-white #EBE7DF, sage green #849367 and deep forest green #11260B, with text that remains easy to read against its background.
+- **FR-017**: Users MUST create an account and sign in to use the journal, and MUST be able to sign out. Each account has its own fields and entries.
+- **FR-018**: Fields and answers MUST be saved to the user's account, so that signing in on any computer or browser shows the same journal, and changes made on one computer appear on another after reloading or switching back to the page.
 
 ### Key Entities
 
@@ -142,6 +151,7 @@ first three stories.
 - **Option**: One choice within a single-choice or multiple-choice field. Has a label and a position; can be removed without losing past answers.
 - **Day entry**: The record for one calendar date. Holds the answers given that day.
 - **Answer**: The value given for one field on one day: yes/no, one option, a set of options, or text.
+- **User account**: The person who owns a journal. Every field, option, day entry and answer belongs to exactly one account.
 
 ## Success Criteria *(mandatory)*
 
@@ -149,15 +159,15 @@ first three stories.
 
 - **SC-001**: A first-time user can add a new field of any type and see it on today's page in under 1 minute without help.
 - **SC-002**: A user can complete a typical day's journal of 6–8 fields in under 2 minutes.
-- **SC-003**: 100% of answers are still present after closing and reopening the app.
+- **SC-003**: 100% of answers are still present after closing and reopening the app, and after signing in on a different computer or browser.
 - **SC-004**: Removing or renaming fields or options never causes loss of past answers (0 past answers lost across all customisation actions).
 - **SC-005**: In a usability check, at least 9 out of 10 test users complete "add a multiple-choice field with three options and fill it in for today" on their first attempt.
 - **SC-006**: Opening the app lands on today's page and is ready to use in under 2 seconds.
 
 ## Assumptions
 
-- The app is for a single person; there are no accounts, sharing or multiple users in this version.
-- Data is stored in the user's own web browser on their computer, with no account or server; sync across devices and cloud backup are out of scope for this version and can be added later. Clearing the browser's site data or switching to another browser or computer means the journal is not there.
+- Each person has their own private account; sharing a journal with other people is out of scope for this version.
+- Data is stored on a server under the user's account, so it survives clearing browser data and is available from any computer where they sign in.
 - One set of fields applies to all days; different templates for different days of the week are out of scope.
 - Goals are recorded as yes/no ("Walked 5,000 steps?") rather than as numbers; numeric fields, reminders/notifications, charts and streaks beyond the daily goal summary are out of scope.
 - Days follow the computer's local calendar date.
