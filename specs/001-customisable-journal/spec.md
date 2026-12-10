@@ -14,6 +14,7 @@
 
 - Q: Where should journal entries be kept on the website? → A: Online account with sync: the user signs in, and entries are saved on a server and reachable from any computer.
 - Q: How should people sign in to their journal account? → A: With a Google account, or with a sign-in link sent to their email for people without Google. No passwords.
+- Q: What should happen if the internet drops while filling in the journal? → A: Hold answers and retry: the page shows they are not saved yet, keeps them while the tab is open, and saves them when the connection returns. Full offline use is out of scope.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -121,6 +122,7 @@ first three stories.
 - Duplicate field labels: allowed but the user is warned.
 - The website is open in two browser tabs or on two computers at once: answers entered in one place appear in the other after switching to it or reloading, with no data lost.
 - The user's session expires or they are signed out while answering: they are asked to sign in again, and the answer they were entering is not lost.
+- The internet connection drops while the user is answering: answers stay on screen marked "not saved yet" and are saved automatically when the connection returns; the journal does not open without a connection, and full offline use is out of scope.
 - A narrow browser window (for example squeezed to half the screen): the page still works in a single column without sideways scrolling.
 
 ## Requirements *(mandatory)*
@@ -132,7 +134,7 @@ first three stories.
 - **FR-003**: Users MUST be able to add, rename, reorder and remove options of single-choice and multiple-choice fields, with a minimum of 2 options each.
 - **FR-004**: A field MUST have a non-empty label; the app MUST reject saving a field without one and explain why.
 - **FR-005**: The app MUST show one journal page per calendar day, made up of the user's current fields in the user's chosen order.
-- **FR-006**: The app MUST keep every answer automatically as soon as it is entered, with no separate save action.
+- **FR-006**: The app MUST keep every answer automatically as soon as it is entered, with no separate save action. If an answer cannot be saved because the connection is lost, the page MUST keep the answer on screen, show clearly that it is not saved yet, keep retrying, and save it once the connection returns, while the page stays open. If the user tries to close the tab with unsaved answers, the browser MUST warn them first.
 - **FR-007**: Users MUST be able to view and edit entries for today and any past date, and MUST NOT be able to create entries for future dates.
 - **FR-008**: Removing a field or option MUST NOT delete answers already recorded on past days; those answers MUST stay visible on those days.
 - **FR-009**: Every aspect of a field (label, type, hint, options, position, and whether it is shown) MUST stay editable at any time after it is created; nothing about a field is permanent. Changing a field's type when it already has answers MUST ask for confirmation, and past answers MUST remain visible as recorded.
