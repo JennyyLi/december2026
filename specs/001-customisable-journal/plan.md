@@ -22,7 +22,7 @@ TypeScript, storing everything on the device in SQLite, styled with the user's f
 
 **Testing**: Jest with the `jest-expo` preset and React Native Testing Library for components; repository/domain logic unit-tested against an in-memory SQLite stand-in.
 
-**Target Platform**: iOS and Android phones (portrait), using the platform minimums of Expo SDK 58. Pending the user's confirmation of "both"; the design does not change if they pick one.
+**Target Platform**: iOS and Android phones (portrait), using the platform minimums of Expo SDK 58. Both platforms confirmed by the user (2026-12-10).
 
 **Project Type**: mobile-app (single project, no backend)
 
