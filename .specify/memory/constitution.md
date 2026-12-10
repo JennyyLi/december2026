@@ -1,50 +1,77 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# december2026 Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Spec-Driven Development
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+Every feature MUST start as a written spec under `specs/<feature>/` (via `/speckit-specify`)
+before any code is written. Specs describe user value and acceptance criteria, not implementation.
+Plans and tasks MUST trace back to a spec requirement; work that traces to nothing is out of scope.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+Rationale: AI-assisted ("vibe") coding is fast, so the spec is what keeps the output aligned
+with what was actually wanted.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. Small, Shippable Increments
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+Work MUST be split into independently testable user stories, ordered by priority, so the
+highest-priority story alone is a usable result. Each change set (commit or pull request) MUST
+cover one coherent piece of work and leave the project in a working state.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+Rationale: small steps are easy to review, easy to revert and keep momentum visible.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### III. Tests Prove Behaviour
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+Each acceptance criterion in a spec MUST be covered by at least one automated test before the
+story is called done. Bug fixes MUST add a test that fails without the fix. Tests MUST pass
+before a change is merged into `main`.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+Rationale: generated code looks plausible; tests are what show it actually works.
+
+### IV. Simplicity First (YAGNI)
+
+Choose the simplest design that meets the current spec. New dependencies, services, layers or
+abstractions MUST be justified in the plan's Complexity Tracking section. Prefer the platform's
+standard library and widely used, maintained tools.
+
+Rationale: a small codebase stays understandable to both humans and AI assistants.
+
+### V. Security and Secrets Hygiene
+
+Secrets, tokens and personal data MUST NOT be committed to the repository; use environment
+variables or a secrets manager, and keep an example env file with placeholder values only.
+All external input MUST be validated at the boundary. Dependencies with known critical
+vulnerabilities MUST be upgraded or replaced before release.
+
+Rationale: a public or shared repo leaks anything committed to it, permanently.
+
+## Technical Constraints
+
+- The tech stack is chosen per feature in `/speckit-plan` and recorded in the plan; once chosen
+  for the project, changing it requires a plan-level justification.
+- The project MUST run locally from a clean checkout by following the README (one documented
+  setup command and one run command where practical).
+- Code MUST pass the formatter and linter configured for its language before merge.
+- User-facing errors MUST be clear and actionable; internal errors MUST be logged with enough
+  context to debug.
+
+## Development Workflow
+
+- Follow the Spec Kit order: constitution, specify, clarify (as needed), plan, tasks, analyze
+  (recommended), implement, converge.
+- All changes reach `main` through a pull request from a feature branch; no direct pushes to
+  `main` except initial repository setup.
+- Every pull request MUST state which spec and tasks it implements and confirm tests pass.
+- `/speckit-analyze` findings of CRITICAL severity MUST be resolved before `/speckit-implement`.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution supersedes other practices in the repository. Every plan's Constitution Check
+and every pull request review MUST verify compliance; any deviation MUST be recorded and justified
+in the plan's Complexity Tracking section.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+Amendments are made with `/speckit-constitution`, through a pull request that explains the change.
+Versioning follows semantic versioning: MAJOR for removing or redefining a principle, MINOR for
+adding a principle or section or materially expanding guidance, PATCH for clarifications and
+wording. Use `README.md` for day-to-day development guidance.
+
+**Version**: 1.0.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-10
