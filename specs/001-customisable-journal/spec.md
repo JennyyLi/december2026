@@ -15,6 +15,7 @@
 - Q: Where should journal entries be kept on the website? → A: Online account with sync: the user signs in, and entries are saved on a server and reachable from any computer.
 - Q: How should people sign in to their journal account? → A: With a Google account, or with a sign-in link sent to their email for people without Google. No passwords.
 - Q: What should happen if the internet drops while filling in the journal? → A: Hold answers and retry: the page shows they are not saved yet, keeps them while the tab is open, and saves them when the connection returns. Full offline use is out of scope.
+- Q: Should people be able to download or delete their whole journal? → A: Both: download all entries as a file, and permanently delete the account and all its data.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -122,6 +123,7 @@ first three stories.
 - Duplicate field labels: allowed but the user is warned.
 - The website is open in two browser tabs or on two computers at once: answers entered in one place appear in the other after switching to it or reloading, with no data lost.
 - The user's session expires or they are signed out while answering: they are asked to sign in again, and the answer they were entering is not lost.
+- The user deletes their account and later signs in again with the same email: a new, empty account with the starter fields is created; nothing from the deleted account comes back.
 - The internet connection drops while the user is answering: answers stay on screen marked "not saved yet" and are saved automatically when the connection returns; the journal does not open without a connection, and full offline use is out of scope.
 - A narrow browser window (for example squeezed to half the screen): the page still works in a single column without sideways scrolling.
 
@@ -147,6 +149,8 @@ first three stories.
 - **FR-016**: The app's look MUST use the user's chosen colour palette: terracotta orange #DA7F51, blush pink #EBC8BC, off-white #EBE7DF, sage green #849367 and deep forest green #11260B, with text that remains easy to read against its background.
 - **FR-017**: Users MUST sign in to use the journal, either with their Google account or with a one-time sign-in link sent to their email address; the app MUST NOT use passwords. The first sign-in creates the account. Users MUST be able to sign out. Each account has its own fields and entries, and signing in with Google or by email link using the same email address MUST open the same account.
 - **FR-018**: Fields and answers MUST be saved to the user's account, so that signing in on any computer or browser shows the same journal, and changes made on one computer appear on another after reloading or switching back to the page.
+- **FR-019**: Users MUST be able to download their whole journal (all fields, options and every day's answers, including removed fields) as a file that opens in a spreadsheet (CSV), plus a complete JSON copy.
+- **FR-020**: Users MUST be able to permanently delete their account and all its journal data, after a clear confirmation. Deleted data MUST be removed from the server and cannot be recovered.
 
 ### Key Entities
 
