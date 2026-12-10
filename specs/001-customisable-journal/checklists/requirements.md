@@ -31,7 +31,7 @@
 
 ## Notes
 
-- Passed on first validation pass (1 iteration).
+- Passed on first validation pass (1 iteration). Re-validated 2026-12-10 after user answers (fields fully editable, mobile app, colour palette): still passing.
 - No clarification markers were needed; scope choices were made as documented assumptions
   (single user, on-device storage, one field set for all days, goals as yes/no, platform decided at plan time).
   Run `/speckit-clarify` to revisit any of these.

@@ -57,6 +57,7 @@ today's page and confirm it matches exactly.
 4. **Given** an existing field, **When** the user renames it, **Then** the new label shows on today's page and on past days that used it.
 5. **Given** an existing field with past answers, **When** the user removes it, **Then** it no longer appears on today's or future pages, but past days still show the answers that were recorded.
 6. **Given** the user tries to save a field with an empty label, **When** they save, **Then** they see a clear message and the field is not saved.
+7. **Given** a field that already has answers, **When** the user changes its type, label or options, **Then** the change is saved (after a confirmation if the type changes) and past days still show what was recorded.
 
 ---
 
@@ -104,7 +105,8 @@ first three stories.
 
 - A choice option is renamed after it was picked on past days: past days show the new name.
 - A choice option is removed after it was picked on past days: past days still show the old answer, marked as no longer available.
-- A field's type is changed after it has answers: the app does not allow changing type of a field that has answers; the user is told to add a new field instead.
+- A field's type is changed after it has answers (for example free text to yes/no): the change is allowed after a short confirmation; past days keep showing the answer as it was recorded, and today and future days use the new type.
+- A choice field's options are edited after answers exist: past answers keep their recorded value; renamed options show their new name.
 - All fields are removed: today's page shows a friendly prompt to add fields, linking to Customise.
 - Very long free text (several thousand characters) and very long labels: kept in full and displayed without breaking the layout.
 - The day rolls over at midnight while the app is open: new answers go to the new day once the user returns to "today".
@@ -123,12 +125,14 @@ first three stories.
 - **FR-006**: The app MUST keep every answer automatically as soon as it is entered, with no separate save action.
 - **FR-007**: Users MUST be able to view and edit entries for today and any past date, and MUST NOT be able to create entries for future dates.
 - **FR-008**: Removing a field or option MUST NOT delete answers already recorded on past days; those answers MUST stay visible on those days.
-- **FR-009**: The app MUST prevent changing the type of a field that already has recorded answers.
+- **FR-009**: Every aspect of a field (label, type, hint, options, position, and whether it is shown) MUST stay editable at any time after it is created; nothing about a field is permanent. Changing a field's type when it already has answers MUST ask for confirmation, and past answers MUST remain visible as recorded.
 - **FR-010**: On first use, the app MUST provide an editable starter set of example fields covering all four field types (based on the user's examples: steps, sleep, Bible reading, supplements, gratitude).
 - **FR-011**: Each day's page MUST show how many yes/no fields are "yes" out of the total yes/no fields on that day, and the history MUST mark days where all of them are "yes".
 - **FR-012**: Each field MAY have an optional short description or hint shown under its label (for example "Aim for 8 hours").
 - **FR-013**: Journal data MUST be private to the user and MUST NOT be shared with anyone else.
 - **FR-014**: The interface MUST be simple: today's page reachable in one step on opening the app, and any field answerable with a single tap or by typing directly into it.
+- **FR-015**: The app MUST be a mobile app for phones.
+- **FR-016**: The app's look MUST use the user's chosen colour palette: terracotta orange #DA7F51, blush pink #EBC8BC, off-white #EBE7DF, sage green #849367 and deep forest green #11260B, with text that remains easy to read against its background.
 
 ### Key Entities
 
@@ -155,4 +159,5 @@ first three stories.
 - One set of fields applies to all days; different templates for different days of the week are out of scope.
 - Goals are recorded as yes/no ("Walked 5,000 steps?") rather than as numbers; numeric fields, reminders/notifications, charts and streaks beyond the daily goal summary are out of scope.
 - Days follow the device's local calendar date.
-- The platform (phone app, web app or both) will be decided in `/speckit-plan`; the spec only requires that it works well on a phone-sized screen.
+- The app is a mobile (phone) app; which phone platforms and how it is built are decided in `/speckit-plan`.
+- The five palette colours are used throughout; exact assignment of colours to elements is a design decision for the plan.
