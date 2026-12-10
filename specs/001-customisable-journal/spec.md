@@ -16,6 +16,7 @@
 - Q: How should people sign in to their journal account? → A: With a Google account, or with a sign-in link sent to their email for people without Google. No passwords.
 - Q: What should happen if the internet drops while filling in the journal? → A: Hold answers and retry: the page shows they are not saved yet, keeps them while the tab is open, and saves them when the connection returns. Full offline use is out of scope.
 - Q: Should people be able to download or delete their whole journal? → A: Both: download all entries as a file, and permanently delete the account and all its data.
+- Q: Who should be able to create an account on the website? → A: Anyone on the internet (open public sign-up).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -124,6 +125,7 @@ first three stories.
 - The website is open in two browser tabs or on two computers at once: answers entered in one place appear in the other after switching to it or reloading, with no data lost.
 - The user's session expires or they are signed out while answering: they are asked to sign in again, and the answer they were entering is not lost.
 - The user deletes their account and later signs in again with the same email: a new, empty account with the starter fields is created; nothing from the deleted account comes back.
+- Someone requests sign-in links many times for the same email, or for many emails in a row: further requests are refused for a while with a clear message, and no extra emails are sent.
 - The internet connection drops while the user is answering: answers stay on screen marked "not saved yet" and are saved automatically when the connection returns; the journal does not open without a connection, and full offline use is out of scope.
 - A narrow browser window (for example squeezed to half the screen): the page still works in a single column without sideways scrolling.
 
@@ -151,6 +153,7 @@ first three stories.
 - **FR-018**: Fields and answers MUST be saved to the user's account, so that signing in on any computer or browser shows the same journal, and changes made on one computer appear on another after reloading or switching back to the page.
 - **FR-019**: Users MUST be able to download their whole journal (all fields, options and every day's answers, including removed fields) as a file that opens in a spreadsheet (CSV), plus a complete JSON copy.
 - **FR-020**: Users MUST be able to permanently delete their account and all its journal data, after a clear confirmation. Deleted data MUST be removed from the server and cannot be recovered.
+- **FR-021**: Anyone on the internet MUST be able to create an account by signing in for the first time; there is no invite list. The website MUST show a privacy policy and terms before first sign-in, and MUST limit how often sign-in links can be requested for one email address or from one source, to prevent abuse.
 
 ### Key Entities
 
@@ -173,7 +176,8 @@ first three stories.
 
 ## Assumptions
 
-- Each person has their own private account; sharing a journal with other people is out of scope for this version.
+- The website is open to the public: anyone can sign up, and each person has their own private account; sharing a journal with other people is out of scope for this version.
+- Scale for the first version: up to a few thousand accounts, each with tens of fields and a few thousand day entries over the years.
 - Data is stored on a server under the user's account, so it survives clearing browser data and is available from any computer where they sign in.
 - One set of fields applies to all days; different templates for different days of the week are out of scope.
 - Goals are recorded as yes/no ("Walked 5,000 steps?") rather than as numbers; numeric fields, reminders/notifications, charts and streaks beyond the daily goal summary are out of scope.
